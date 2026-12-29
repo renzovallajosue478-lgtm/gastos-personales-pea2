@@ -1,0 +1,179 @@
+{
+  "categorias": [
+    {
+      "IdCategoria": 1,
+      "CodigoCategoria": "CAT-001",
+      "Nombre": "Ingreso Fijo",
+      "TipoAplica": "Ingreso",
+      "EsGastoHormiga": 0,
+      "Estado": "Activo"
+    },
+    {
+      "IdCategoria": 2,
+      "CodigoCategoria": "CAT-002",
+      "Nombre": "Vivienda",
+      "TipoAplica": "Gasto",
+      "EsGastoHormiga": 0,
+      "Estado": "Activo"
+    },
+    {
+      "IdCategoria": 3,
+      "CodigoCategoria": "CAT-003",
+      "Nombre": "Alimentación",
+      "TipoAplica": "Gasto",
+      "EsGastoHormiga": 0,
+      "Estado": "Activo"
+    },
+    {
+      "IdCategoria": 4,
+      "CodigoCategoria": "CAT-004",
+      "Nombre": "Café/Snacks",
+      "TipoAplica": "Gasto",
+      "EsGastoHormiga": 1,
+      "Estado": "Activo"
+    },
+    {
+      "IdCategoria": 5,
+      "CodigoCategoria": "CAT-005",
+      "Nombre": "Transporte",
+      "TipoAplica": "Gasto",
+      "EsGastoHormiga": 0,
+      "Estado": "Activo"
+    },
+    {
+      "IdCategoria": 6,
+      "CodigoCategoria": "CAT-006",
+      "Nombre": "Fondo Emergencia",
+      "TipoAplica": "Ambos",
+      "EsGastoHormiga": 0,
+      "Estado": "Activo"
+    }
+  ],
+  "presupuestosMetas": [
+    {
+      "IdPresupuestoMeta": 1,
+      "CodigoRegistro": "PRE-001",
+      "TipoRegistro": "Presupuesto",
+      "NombreMeta": "Presupuesto Mensual Alimentación",
+      "IdCategoria": 3,
+      "AnioMes": "2026-11",
+      "MontoObjetivo": 600,
+      "MontoActual": 528,
+      "Estado": "Activo"
+    },
+    {
+      "IdPresupuestoMeta": 2,
+      "CodigoRegistro": "PRE-002",
+      "TipoRegistro": "Presupuesto",
+      "NombreMeta": "Presupuesto Mensual Vivienda",
+      "IdCategoria": 2,
+      "AnioMes": "2026-11",
+      "MontoObjetivo": 1200,
+      "MontoActual": 1100,
+      "Estado": "Activo"
+    },
+    {
+      "IdPresupuestoMeta": 3,
+      "CodigoRegistro": "MET-001",
+      "TipoRegistro": "MetaAhorro",
+      "NombreMeta": "Fondo emergencia",
+      "IdCategoria": 6,
+      "AnioMes": "2026-11",
+      "MontoObjetivo": 1500,
+      "MontoActual": 960,
+      "Estado": "Activo"
+    }
+  ],
+  "movimientos": [
+    {
+      "IdMovimiento": 1,
+      "CodigoMovimiento": "MOV-001",
+      "IdCategoria": 1,
+      "TipoMovimiento": "Ingreso",
+      "Concepto": "Sueldo mensual",
+      "Descripcion": "Pago de remuneración mensual",
+      "MedioPago": "Transferencia",
+      "Monto": 4200,
+      "FechaMovimiento": "2026-11-15",
+      "Estado": "Registrado"
+    },
+    {
+      "IdMovimiento": 2,
+      "CodigoMovimiento": "MOV-002",
+      "IdCategoria": 2,
+      "TipoMovimiento": "Gasto",
+      "Concepto": "Pago alquiler",
+      "Descripcion": "Vivienda - alquiler mensual",
+      "MedioPago": "Transferencia",
+      "Monto": 1100,
+      "FechaMovimiento": "2026-11-23",
+      "Estado": "Registrado"
+    },
+    {
+      "IdMovimiento": 3,
+      "CodigoMovimiento": "MOV-003",
+      "IdCategoria": 3,
+      "TipoMovimiento": "Gasto",
+      "Concepto": "Almuerzo ejecutivo",
+      "Descripcion": "Almuerzo del día",
+      "MedioPago": "Tarjeta Débito",
+      "Monto": 18,
+      "FechaMovimiento": "2026-11-24",
+      "Estado": "Registrado"
+    },
+    {
+      "IdMovimiento": 4,
+      "CodigoMovimiento": "MOV-004",
+      "IdCategoria": 4,
+      "TipoMovimiento": "Gasto",
+      "Concepto": "Café y snack tarde",
+      "Descripcion": "Compra en cafetería",
+      "MedioPago": "Billetera Digital",
+      "Monto": 14.5,
+      "FechaMovimiento": "2026-11-20",
+      "Estado": "Registrado"
+    },
+    {
+      "IdMovimiento": 5,
+      "CodigoMovimiento": "MOV-005",
+      "IdCategoria": 3,
+      "TipoMovimiento": "Gasto",
+      "Concepto": "Compra de frutas y verduras en mercado",
+      "Descripcion": "Abastecimiento semanal",
+      "MedioPago": "Tarjeta Débito",
+      "Monto": 25,
+      "FechaMovimiento": "2026-11-24",
+      "Estado": "Registrado"
+    },
+    {
+      "IdMovimiento": 6,
+      "CodigoMovimiento": "MOV-043556",
+      "IdCategoria": 1,
+      "TipoMovimiento": "Gasto",
+      "Concepto": "Sueldo",
+      "Descripcion": "Pago de remuneración mensual",
+      "MedioPago": "Transferencia",
+      "Monto": 200,
+      "FechaMovimiento": "2026-11-24",
+      "Estado": "Anulado"
+    }
+  ],
+  "alertas": [
+    {
+      "IdAlerta": 1,
+      "CodigoAlerta": "ALE-001",
+      "TipoAlerta": "Presupuesto",
+      "Mensaje": "\"Alimentación\" alcanzó el 88% de su presupuesto mensual (quedan 6 días).",
+      "Severidad": "Alta",
+      "Leida": 0
+    },
+    {
+      "IdAlerta": 2,
+      "CodigoAlerta": "ALE-002",
+      "TipoAlerta": "GastoHormiga",
+      "Mensaje": "Se detectaron 14 microcompras (< S/ 20) en snacks/café por S/ 218.00.",
+      "Severidad": "Media",
+      "Leida": 0
+    }
+  ]
+}
