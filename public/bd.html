@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script SQL Server · GastosPersonales</title>
+  <link rel="stylesheet" href="/bd.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>Gastos Personales</h1>
+      <small>Base de datos SQL Server · Script DDL, datos semilla y consultas</small>
+    </div>
+    <nav class="topbar-actions">
+      <a href="/index.html" class="btn-nav">Panel Principal</a>
+      <a href="/capitulo3.html" class="btn-cap3">Cap. III: Diseño Técnico</a>
+      <a href="/bd.html" class="btn-cap3 active">BD: SQL Server</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="pill">T-SQL · SQL Server</span>
+        <h2>Script de base de datos: GastosPersonales</h2>
+        <p>
+          Estructura relacional con 4 tablas, restricciones CHECK, claves foráneas, índices,
+          registros de prueba y consultas base para el panel y reportes.
+        </p>
+      </div>
+      <button type="button" class="btn-copy" id="btnCopiarTodo">Copiar script completo</button>
+    </section>
+
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span>Tablas</span>
+        <strong>4</strong>
+      </div>
+      <div class="summary-card">
+        <span>Índices</span>
+        <strong>5</strong>
+      </div>
+      <div class="summary-card">
+        <span>Categorías semilla</span>
+        <strong>6</strong>
+      </div>
+      <div class="summary-card">
+        <span>Movimientos semilla</span>
+        <strong>5</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title"><span class="badge">SQL</span> Script completo (DDL + SEED + Queries)</h2>
+        <button type="button" class="btn-copy" id="btnCopiarBloque">Copiar SQL</button>
+      </div>
+      <pre id="sqlScript">CREATE DATABASE GastosPersonales;
+GO
+
+USE GastosPersonales;
+GO
+
+-- Categorías
+CREATE TABLE Categorias (
+    IdCategoria INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoCategoria VARCHAR(20) NOT NULL UNIQUE,
+    Nombre VARCHAR(80) NOT NULL UNIQUE,
+    TipoAplica VARCHAR(15) NOT NULL DEFAULT 'Gasto'
+        CHECK (TipoAplica IN ('Ingreso', 'Gasto', 'Ambos')),
+    EsGastoHormiga BIT NOT NULL DEFAULT 0,
+    LimiteMicrocompra DECIMAL(10,2) NULL CHECK (LimiteMicrocompra &gt;= 0),
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
+        CHECK (Estado IN ('Activo', 'Inactivo')),
+    FechaRegistro DATETIME NOT NULL DEFAULT GETDATE()
+);
+GO
+
+-- Presupuestos y Metas de Ahorro
+CREATE TABLE PresupuestosMetas (
+    IdPresupuestoMeta INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoRegistro VARCHAR(20) NOT NULL UNIQUE,
+    TipoRegistro VARCHAR(20) NOT NULL
+        CHECK (TipoRegistro IN ('Presupuesto', 'MetaAhorro')),
+    NombreMeta VARCHAR(120) NOT NULL,
+    IdCategoria INT NULL,
+    AnioMes CHAR(7) NOT NULL, -- Formato: 'YYYY-MM', ej. '2026-11'
+    MontoObjetivo DECIMAL(10,2) NOT NULL CHECK (MontoObjetivo &gt; 0),
+    MontoActual DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (MontoActual &gt;= 0),
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
+        CHECK (Estado IN ('Activo', 'Completado', 'Inactivo')),
+    FechaRegistro DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_PresupuestosMetas_Categorias FOREIGN KEY (IdCategoria)
+        REFERENCES Categorias(IdCategoria)
+);
+GO
+
+-- Movimientos Financieros (Ingresos y Egresos)
+CREATE TABLE Movimientos (
+    IdMovimiento INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoMovimiento VARCHAR(20) NOT NULL UNIQUE,
+    IdCategoria INT NOT NULL,
+    TipoMovimiento VARCHAR(10) NOT NULL
+        CHECK (TipoMovimiento IN ('Ingreso', 'Gasto')),
+    Concepto VARCHAR(150) NOT NULL,
+    Descripcion VARCHAR(250) NULL,
+    MedioPago VARCHAR(50) NOT NULL
+        CHECK (MedioPago IN ('Efectivo', 'Tarjeta Débito', 'Tarjeta Crédito', 'Transferencia', 'Billetera Digital')),
+    Monto DECIMAL(10,2) NOT NULL CHECK (Monto &gt; 0),
+    FechaMovimiento DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Registrado'
+        CHECK (Estado IN ('Registrado', 'Anulado')),
+    FechaRegistro DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Movimientos_Categorias FOREIGN KEY (IdCategoria)
+        REFERENCES Categorias(IdCategoria)
+);
+GO
+
+-- Alertas y Recomendaciones de Optimización
+CREATE TABLE AlertasOptimizacion (
+    IdAlerta INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoAlerta VARCHAR(20) NOT NULL UNIQUE,
+    IdCategoria INT NULL,
+    TipoAlerta VARCHAR(30) NOT NULL
+        CHECK (TipoAlerta IN ('Presupuesto', 'GastoHormiga', 'MetaAhorro', 'Desviacion')),
+    Mensaje VARCHAR(250) NOT NULL,
+    Severidad VARCHAR(15) NOT NULL DEFAULT 'Media'
+        CHECK (Severidad IN ('Baja', 'Media', 'Alta')),
+    Leida BIT NOT NULL DEFAULT 0,
+    FechaGeneracion DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Alertas_Categorias FOREIGN KEY (IdCategoria)
+        REFERENCES Categorias(IdCategoria)
+);
+GO
+
+-- Índices para mejorar búsquedas y filtros frecuentes
+CREATE INDEX IX_Movimientos_Fecha ON Movimientos(FechaMovimiento);
+CREATE INDEX IX_Movimientos_Tipo ON Movimientos(TipoMovimiento);
+CREATE INDEX IX_Movimientos_Categoria ON Movimientos(IdCategoria);
+CREATE INDEX IX_PresupuestosMetas_Periodo ON PresupuestosMetas(AnioMes, TipoRegistro);
+CREATE INDEX IX_Alertas_Leida ON AlertasOptimizacion(Leida);
+GO
+
+-- DATOS DE PRUEBA
+INSERT INTO Categorias (CodigoCategoria, Nombre, TipoAplica, EsGastoHormiga, LimiteMicrocompra, Estado)
+VALUES
+('CAT-001', 'Ingreso Fijo', 'Ingreso', 0, NULL, 'Activo'),
+('CAT-002', 'Vivienda', 'Gasto', 0, NULL, 'Activo'),
+('CAT-003', 'Alimentación', 'Gasto', 0, NULL, 'Activo'),
+('CAT-004', 'Café/Snacks', 'Gasto', 1, 20.00, 'Activo'),
+('CAT-005', 'Transporte', 'Gasto', 0, NULL, 'Activo'),
+('CAT-006', 'Fondo Emergencia', 'Ambos', 0, NULL, 'Activo');
+GO
+
+INSERT INTO PresupuestosMetas (CodigoRegistro, TipoRegistro, NombreMeta, IdCategoria, AnioMes, MontoObjetivo, MontoActual, Estado)
+VALUES
+('PRE-001', 'Presupuesto', 'Presupuesto Mensual Alimentación', 3, '2026-11', 600.00, 528.00, 'Activo'),
+('PRE-002', 'Presupuesto', 'Presupuesto Mensual Vivienda', 2, '2026-11', 1200.00, 1100.00, 'Activo'),
+('MET-001', 'MetaAhorro', 'Fondo emergencia', 6, '2026-11', 1500.00, 960.00, 'Activo');
+GO
+
+INSERT INTO Movimientos (CodigoMovimiento, IdCategoria, TipoMovimiento, Concepto, Descripcion, MedioPago, Monto, FechaMovimiento, Estado)
+VALUES
+('MOV-001', 1, 'Ingreso', 'Sueldo mensual', 'Pago de remuneración mensual', 'Transferencia', 4200.00, '2026-11-15', 'Registrado'),
+('MOV-002', 2, 'Gasto', 'Pago alquiler', 'Vivienda - alquiler mensual', 'Transferencia', 1100.00, '2026-11-23', 'Registrado'),
+('MOV-003', 3, 'Gasto', 'Almuerzo ejecutivo', 'Almuerzo del día', 'Tarjeta Débito', 18.00, '2026-11-24', 'Registrado'),
+('MOV-004', 4, 'Gasto', 'Café y snack tarde', 'Compra en cafetería', 'Billetera Digital', 14.50, '2026-11-20', 'Registrado'),
+('MOV-005', 3, 'Gasto', 'Compra de frutas y verduras en mercado', 'Abastecimiento semanal', 'Tarjeta Débito', 25.00, '2026-11-24', 'Registrado');
+GO
+
+INSERT INTO AlertasOptimizacion (CodigoAlerta, IdCategoria, TipoAlerta, Mensaje, Severidad, Leida)
+VALUES
+('ALE-001', 3, 'Presupuesto', '"Alimentación" alcanzó el 88% de su presupuesto mensual (quedan 6 días).', 'Alta', 0),
+('ALE-002', 4, 'GastoHormiga', 'Se detectaron 14 microcompras (&lt; S/ 20) en snacks/café por S/ 218.00.', 'Media', 0);
+GO
+
+-- Resumen para el Panel Principal de un mes dado (ej. '2026-11')
+SELECT
+    ISNULL(SUM(CASE WHEN TipoMovimiento = 'Ingreso' AND Estado = 'Registrado' THEN Monto ELSE 0 END), 0) AS IngresosMes,
+    ISNULL(SUM(CASE WHEN TipoMovimiento = 'Gasto' AND Estado = 'Registrado' THEN Monto ELSE 0 END), 0) AS GastosMes,
+    ISNULL(SUM(CASE WHEN TipoMovimiento = 'Ingreso' AND Estado = 'Registrado' THEN Monto ELSE 0 END), 0)
+    - ISNULL(SUM(CASE WHEN TipoMovimiento = 'Gasto' AND Estado = 'Registrado' THEN Monto ELSE 0 END), 0) AS DisponibleMes
+FROM Movimientos
+WHERE FORMAT(FechaMovimiento, 'yyyy-MM') = '2026-11';
+GO
+
+-- Consulta detallada de movimientos con categoría y alertas
+SELECT
+    m.IdMovimiento,
+    m.CodigoMovimiento,
+    m.FechaMovimiento,
+    m.Concepto,
+    m.Descripcion,
+    c.Nombre AS Categoria,
+    m.TipoMovimiento,
+    m.MedioPago,
+    m.Monto,
+    m.Estado
+FROM Movimientos m
+INNER JOIN Categorias c ON m.IdCategoria = c.IdCategoria
+ORDER BY m.FechaMovimiento DESC, m.IdMovimiento DESC;
+GO
+
+-- Consulta de presupuestos y metas de ahorro con porcentaje de avance
+SELECT
+    pm.IdPresupuestoMeta,
+    pm.CodigoRegistro,
+    pm.TipoRegistro,
+    pm.NombreMeta,
+    c.Nombre AS Categoria,
+    pm.AnioMes,
+    pm.MontoActual,
+    pm.MontoObjetivo,
+    CAST((pm.MontoActual * 100.0) / NULLIF(pm.MontoObjetivo, 0) AS DECIMAL(5,2)) AS PorcentajeAvance,
+    pm.Estado
+FROM PresupuestosMetas pm
+LEFT JOIN Categorias c ON pm.IdCategoria = c.IdCategoria;
+GO</pre>
+    </section>
+  </main>
+
+  <script>
+    const sqlEl = document.getElementById('sqlScript');
+    async function copiarSql(btn) {
+      const texto = sqlEl.textContent;
+      try {
+        await navigator.clipboard.writeText(texto);
+        const prev = btn.textContent;
+        btn.textContent = 'Copiado';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      } catch {
+        btn.textContent = 'Selecciona y copia';
+      }
+    }
+    document.getElementById('btnCopiarTodo').addEventListener('click', (e) => copiarSql(e.currentTarget));
+    document.getElementById('btnCopiarBloque').addEventListener('click', (e) => copiarSql(e.currentTarget));
+  </script>
+</body>
+</html>

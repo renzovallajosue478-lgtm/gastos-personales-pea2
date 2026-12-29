@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión y Optimización de Gastos Personales</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>Gastos Personales</h1>
+        <small>Gestión y optimización financiera</small>
+      </div>
+    </div>
+    <div class="periodo-box">
+      
+      <label for="periodoInput">Periodo:</label>
+      <input type="month" id="periodoInput" value="2026-11" />
+      <a href="/capitulo3.html" class="btn-cap3">Cap. III: Diseño Técnico</a>
+      <a href="/bd.html" class="btn-cap3">BD: SQL Server</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div>
+        <span class="pill">Panel de Control Financiero</span>
+        <h2>Control de ingresos, presupuestos y gastos hormiga</h2>
+        <p>Visualiza tu flujo mensual, detecta microcompras recurrentes y registra movimientos en tiempo real conectados a SQL Server.</p>
+      </div>
+      <button id="btnScrollForm" class="btn-primary">+ Nuevo Movimiento</button>
+    </section>
+
+    <!-- Resumen General -->
+    <section class="grid-kpis">
+      <article class="card">
+        <span class="label">INGRESOS DEL MES</span>
+        <strong id="kpiIngresos" class="value positive">S/ 0.00</strong>
+        <small>Entradas registradas</small>
+      </article>
+      <article class="card">
+        <span class="label">GASTOS DEL MES</span>
+        <strong id="kpiGastos" class="value negative">S/ 0.00</strong>
+        <small>Egresos registrados</small>
+      </article>
+      <article class="card">
+        <span class="label">DISPONIBLE</span>
+        <strong id="kpiDisponible" class="value">S/ 0.00</strong>
+        <small>Balance del periodo</small>
+      </article>
+      <article class="card">
+        <span class="label">META DE AHORRO</span>
+        <strong id="kpiMeta" class="value">0%</strong>
+        <small id="kpiMetaDetalle">Sin meta activa</small>
+      </article>
+    </section>
+    <section class="panel">
+          <h3>Alertas y Optimización Rápida</h3>
+          <ul id="listaAlertas" class="alertas-list"></ul>
+        </section>
+
+    <!-- Registro, Tabla de Movimientos y Alertas debajo -->
+    <section id="seccionMovimientos" class="grid-main">
+      <form id="formMovimiento" class="panel form-card">
+        <h3>Registrar Movimiento</h3>
+
+        <label>Tipo</label>
+        <select id="tipoMovimiento" required>
+          <option value="Gasto">Gasto</option>
+          <option value="Ingreso">Ingreso</option>
+        </select>
+
+        <label>Concepto</label>
+        <input type="text" id="concepto" placeholder="Ej. Almuerzo ejecutivo" required />
+
+        <label>Categoría</label>
+        <select id="categoriaId" required></select>
+
+        <label>Monto (S/)</label>
+        <input type="number" id="monto" step="0.01" min="0.01" placeholder="25.00" required />
+
+        <label>Fecha</label>
+        <input type="date" id="fechaMovimiento" value="2026-11-24" required />
+
+        <label>Medio de pago</label>
+        <select id="medioPago" required>
+          <option value="Tarjeta Débito">Tarjeta Débito</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Billetera Digital">Billetera Digital</option>
+          <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+          <option value="Transferencia">Transferencia</option>
+        </select>
+
+        <label>Descripción (opcional)</label>
+        <input type="text" id="descripcion" placeholder="Detalle adicional..." />
+
+        <button type="submit" class="btn-primary full-width">Guardar Movimiento</button>
+        <p id="mensajeEstado" class="status-msg"></p>
+      </form>
+
+      <div class="col-derecha">
+        <div class="panel table-card">
+          <div class="table-header">
+            <h3>Movimientos Financieros</h3>
+            <div class="filtros">
+              <select id="filtroTipo">
+                <option value="Todos">Tipo: Todos</option>
+                <option value="Ingreso">Ingresos</option>
+                <option value="Gasto">Gastos</option>
+              </select>
+              <input type="text" id="filtroBuscar" placeholder="Buscar concepto..." />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Concepto</th>
+                  <th>Descripción</th>
+                  <th>Categoría</th>
+                  <th>Medio Pago</th>
+                  <th>Monto</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovimientos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <section class="panel">
+          <h3>Presupuestos del Mes</h3>
+          <div id="listaPresupuestos" class="presupuestos-grid"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
